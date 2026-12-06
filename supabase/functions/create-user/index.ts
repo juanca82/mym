@@ -3,7 +3,7 @@
 // y solo la puede usar un usuario con rol "admin".
 //
 // Desplegar:  supabase functions deploy create-user
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
