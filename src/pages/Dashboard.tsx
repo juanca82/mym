@@ -79,7 +79,6 @@ const Dashboard = () => {
             throw tasksError;
           }
 
-          console.log("Tareas obtenidas:", tasks);
 
           assignedTasks = tasks?.length || 0;
           pendingTasks = tasks?.filter((task) => task.status === "pending").length || 0;
