@@ -36,9 +36,8 @@ function PrivateRoute({ children, requiredRole }: { children: React.ReactNode; r
   if (requiredRole && user?.role) {
     const allowedRoles = requiredRole.split(",");
     if (!allowedRoles.includes(user.role)) {
-      // Redirigir al "inicio" del rol; nunca a la misma ruta (evita bucle infinito, p. ej. admin en "/")
-      const home = user.role === "admin" ? "/admin/users" : "/";
-      return <Navigate to={location.pathname === home ? "/profile" : home} replace />;
+      // Sin permiso: al Dashboard; nunca a la misma ruta (evita bucle infinito)
+      return <Navigate to={location.pathname === "/" ? "/profile" : "/"} replace />;
     }
   }
 
@@ -57,8 +56,8 @@ function AppContent() {
         <Routes>
           <Route path="/login" element={<Login />} />
 
-          {/* 🔹 Dashboard accesible para MANAGER, SUPERVISOR y WORKER */}
-          <Route path="/" element={<PrivateRoute requiredRole="manager,supervisor,worker"><Dashboard /></PrivateRoute>} />
+          {/* 🔹 Dashboard accesible para todos los roles */}
+          <Route path="/" element={<PrivateRoute requiredRole="admin,manager,supervisor,worker"><Dashboard /></PrivateRoute>} />
 
           <Route path="/admin/users" element={<PrivateRoute requiredRole="admin"><UserManagement /></PrivateRoute>} />
           <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />

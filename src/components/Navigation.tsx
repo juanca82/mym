@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  LogOut, User, Clock, AlertTriangle, FolderPlus, ClipboardList, FileText, ShieldCheck, Menu
+  LogOut, User, Users, Clock, AlertTriangle, FolderPlus, ClipboardList, FileText, ShieldCheck, Menu
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useUser } from "../hooks/useUser";
@@ -16,9 +16,10 @@ export default function Navigation() {
     worker: ["/time-clock", "/incidents", "/profile", "/mistareas"], // ✅ Corrección aquí
     supervisor: ["/time-clock", "/manage-incidents", "/tasks", "/reportes", "/profile", "/projects"],
     manager: ["/manage-incidents", "/tasks", "/reportes", "/profile", "/projects"],
+    admin: ["/admin/users", "/manage-incidents", "/tasks", "/reportes", "/profile", "/projects"],
   };
 
-  type UserRole = "worker" | "supervisor" | "manager";
+  type UserRole = "worker" | "supervisor" | "manager" | "admin";
   const userRole: UserRole = user?.role as UserRole || "worker";
   const allowedRoutes = rolePermissions[userRole] || [];
 
@@ -68,6 +69,7 @@ export default function Navigation() {
               <NavItem to="/tasks" icon={ClipboardList} label="Asignar Tareas" />
               <NavItem to="/projects" icon={FolderPlus} label="Crear Proyecto" />
               <NavItem to="/reportes" icon={FileText} label="Ver Reportes" />
+              <NavItem to="/admin/users" icon={Users} label="Usuarios" />
 
               {/* Botón de cerrar sesión */}
               <button onClick={() => { handleLogout(); closeMenu(); }} className="nav-link">
