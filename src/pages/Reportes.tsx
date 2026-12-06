@@ -35,7 +35,6 @@ const Reportes = () => {
       if (error) {
         console.error("❌ Error al cargar reportes:", error.message);
       } else {
-        console.log("✅ Reportes cargados:", data);
         setTimeReports(data || []);
       }
     };
@@ -51,7 +50,6 @@ const Reportes = () => {
       if (error) {
         console.error("❌ Error al cargar proyectos:", error.message);
       } else {
-        console.log("✅ Proyectos cargados:", data);
         setProjects(data || []);
       }
     };

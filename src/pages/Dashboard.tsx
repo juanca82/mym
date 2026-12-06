@@ -44,7 +44,7 @@ const Dashboard = () => {
         let inProgressTasks = 0;
         let completedTasks = 0;
 
-        if (role === "manager" || role === "supervisor") {
+        if (role === "admin" || role === "manager" || role === "supervisor") {
           const { data: projects, error: projectError } = await supabase.from("projects").select("id");
           if (projectError) throw projectError;
           totalProjects = projects?.length || 0;
@@ -79,7 +79,6 @@ const Dashboard = () => {
             throw tasksError;
           }
 
-          console.log("Tareas obtenidas:", tasks);
 
           assignedTasks = tasks?.length || 0;
           pendingTasks = tasks?.filter((task) => task.status === "pending").length || 0;
@@ -120,7 +119,7 @@ const Dashboard = () => {
       <h1 className="text-2xl font-bold mb-6">Dashboard</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {(role === "manager" || role === "supervisor") && (
+        {(role === "admin" || role === "manager" || role === "supervisor") && (
           <>
             <div className="bg-white shadow-lg rounded-xl p-6 flex flex-col items-center justify-center">
               <span className="text-4xl mb-2">📊</span>

@@ -59,29 +59,20 @@ export default function UserManagement() {
     e.preventDefault();
     setLoading(true);
     try {
-      // Create auth user
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: newUser.email,
-        password: newUser.password,
+      // Se crea en el servidor (Edge Function con service_role): no cierra la sesión del admin
+      // y solo funciona si quien llama es admin.
+      const { data, error: fnError } = await supabase.functions.invoke('create-user', {
+        body: newUser,
       });
 
-      if (authError) throw authError;
-
-      if (authData.user) {
-        // Create user profile
-        const { error: profileError } = await supabase
-          .from('user_profiles')
-          .insert([
-            {
-              id: authData.user.id,
-              role: newUser.role,
-              full_name: newUser.full_name,
-            }
-          ]);
-
-        if (profileError) throw profileError;
+      if (fnError) {
+        // El mensaje de error real viene en el cuerpo de la respuesta
+        const detail = await fnError.context?.json?.().catch(() => null);
+        throw new Error(detail?.error ?? fnError.message);
       }
+      if (data?.error) throw new Error(data.error);
 
+      setNewUser({ email: '', password: '', role: 'worker', full_name: '' });
       setShowAddModal(false);
       fetchUsers();
     } catch (error) {
@@ -199,6 +190,7 @@ export default function UserManagement() {
                     <input
                       type="password"
                       id="password"
+                      minLength={8}
                       value={newUser.password}
                       onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
                       className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"

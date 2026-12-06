@@ -19,6 +19,7 @@ import NavigationRouter from "./components/Navigation";
 function PrivateRoute({ children, requiredRole }: { children: React.ReactNode; requiredRole?: string }) {
   const { session, loading: loadingSession } = useAuth();
   const { user, loading: loadingUser } = useUser();
+  const location = useLocation();
 
   if (loadingSession || loadingUser) {
     return (
@@ -29,13 +30,14 @@ function PrivateRoute({ children, requiredRole }: { children: React.ReactNode; r
   }
 
   if (!session) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" replace />;
   }
 
   if (requiredRole && user?.role) {
     const allowedRoles = requiredRole.split(",");
     if (!allowedRoles.includes(user.role)) {
-      return <Navigate to="/" />;
+      // Sin permiso: al Dashboard; nunca a la misma ruta (evita bucle infinito)
+      return <Navigate to={location.pathname === "/" ? "/profile" : "/"} replace />;
     }
   }
 
@@ -54,8 +56,8 @@ function AppContent() {
         <Routes>
           <Route path="/login" element={<Login />} />
 
-          {/* 🔹 Dashboard accesible para MANAGER, SUPERVISOR y WORKER */}
-          <Route path="/" element={<PrivateRoute requiredRole="manager,supervisor,worker"><Dashboard /></PrivateRoute>} />
+          {/* 🔹 Dashboard accesible para todos los roles */}
+          <Route path="/" element={<PrivateRoute requiredRole="admin,manager,supervisor,worker"><Dashboard /></PrivateRoute>} />
 
           <Route path="/admin/users" element={<PrivateRoute requiredRole="admin"><UserManagement /></PrivateRoute>} />
           <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
@@ -69,6 +71,9 @@ function AppContent() {
           <Route path="/tasks" element={<PrivateRoute requiredRole="admin,manager,supervisor,worker"><PaginaTareas /></PrivateRoute>} />
           <Route path="/mistareas" element={<PrivateRoute requiredRole="worker"><MisTareas /></PrivateRoute>} />
           <Route path="/reportes" element={<PrivateRoute><Reportes /></PrivateRoute>} />
+
+          {/* Rutas desconocidas: volver al inicio en lugar de mostrar una página en blanco */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </>

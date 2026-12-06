@@ -19,7 +19,6 @@ export function useUser() {
       return null;
     }
 
-    console.log("✅ Perfil del usuario obtenido:", data);
     return data;
   }
 
@@ -37,7 +36,6 @@ export function useUser() {
           return;
         }
 
-        console.log("🔹 Usuario autenticado:", user);
 
         // Si hay usuario, obtener su perfil
         if (user) {
@@ -57,23 +55,31 @@ export function useUser() {
     getUser();
 
     // Suscribirse a cambios en la autenticación
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setLoading(true);
-      try {
-        console.log("🔄 Cambio en la autenticación:", _event, session);
+    // Nota: el callback NO debe ser async ni hacer await de otras llamadas a Supabase
+    // (puede bloquear el cliente, típicamente al volver a la pestaña tras inactividad).
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      // Los refrescos de token (tras inactividad / al reenfocar la pestaña) no cambian el perfil:
+      // no mostramos "Cargando..." ni desmontamos la página.
+      if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
 
-        if (session?.user) {
-          const profile = await fetchUserProfile(session.user.id);
-          setUser(profile);
-        } else {
-          setUser(null);
-        }
-      } catch (err) {
-        console.error("❌ Error en authListener:", err);
+      if (!session?.user) {
         setUser(null);
-      } finally {
         setLoading(false);
+        return;
       }
+
+      const userId = session.user.id;
+      setTimeout(async () => {
+        try {
+          const profile = await fetchUserProfile(userId);
+          setUser(profile);
+        } catch (err) {
+          console.error("❌ Error en authListener:", err);
+          setUser(null);
+        } finally {
+          setLoading(false);
+        }
+      }, 0);
     });
 
     // Cleanup para evitar fugas de memoria
